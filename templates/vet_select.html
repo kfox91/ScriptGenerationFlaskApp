@@ -1,0 +1,21 @@
+<!DOCTYPE html> 
+<html>
+<head>
+    <title>Vet Selection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Choose a Veterinarian</h1>
+        
+        <form action="/feedlot" method="POST" class="form-container">
+            <select name="vet_select" id="vet_select" required>
+                <option value="">-- Select a Veterinarian --</option>
+                {% for vet in vet_dict %}
+                    <option value="{{vet.name}}">{{ vet.name }}</option>
+                {% endfor %}
+            </select>
+            <br>
+            <button type="submit">Select Veterinarian</button>
+        </form>
+</body>
+</html>

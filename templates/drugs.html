@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Drug Entry</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .drug-group { margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; }
+        .remove-btn { margin-left: 10px; color: red; cursor: pointer; }
+        label { display: block; margin-bottom: 5px; }
+    </style>
+    <script>
+        function addDrugGroup() {
+            const container = document.getElementById('drugs-container');
+            const group = document.createElement('div');
+            group.className = 'drug-group';
+
+            group.innerHTML = `
+                <label>Species:
+                    <select name="species[]" required>
+                        <option value="">-- Select Species --</option>
+                        <option value="bovine">Bovine</option>
+                        <option value="equine">Equine</option>
+                    </select>
+                </label>
+                <label>Product:
+                    <input type="text" class="product-filter" placeholder="Type to filter...">
+                    <select name="product[]" required>
+                        <option value="">-- Select a Product --</option>
+                        {% for prod in products %}
+                            <option>{{ prod }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Quantity:
+                    <input type="number" name="quantity[]" min="1" required>
+                </label>
+                <label>Size:
+                    <select name='size[]' required>
+                        <option value="">-- Select Size</option>
+                        <option>ANY</option>
+                        <option>1 gm</option>
+                        <option>3 gm</option>
+                        <option>4 gm</option>
+                        <option>25 gm</option>
+                        <option>200 gm</option>
+                        <option>5 ml</option>
+                        <option>20 ml</option>
+                        <option>30 ml</option>
+                        <option>50 ml</option>
+                        <option>90 ml</option>
+                        <option>100 ml</option>
+                        <option>150 ml</option>
+                        <option>250 ml</option>
+                        <option>500 ml</option>
+                        <option>1000 ml</option>
+                        <option>1 L</option>
+                        <option>Tube</option>
+                        <option>1 Gallon</option>
+                        <option>100 ds</option>
+                    </select>
+                </label>
+                <label>Notes:
+                    <textarea name="notes[]" rows="2"></textarea>
+                </label>
+                <span class="remove-btn" onclick="removeDrugGroup(this)">Remove</span>
+            `;
+            container.appendChild(group);
+        }
+
+        function removeDrugGroup(btn) {
+            btn.parentElement.remove();
+        }
+
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('product-filter')) {
+                // Find the select that is a sibling of the filter input
+                const select = e.target.parentElement.querySelector('select');
+                const filter = e.target.value.toLowerCase();
+                Array.from(select.options).forEach(option => {
+                    if (option.value === "") {
+                        option.hidden = false; // always show placeholder
+                    } else {
+                        option.hidden = !option.text.toLowerCase().includes(filter);
+                    }
+                });
+                // Move matching options to the top
+                let options = Array.from(select.options).slice(1);
+                options.sort((a, b) => {
+                    const aMatch = a.text.toLowerCase().includes(filter);
+                    const bMatch = b.text.toLowerCase().includes(filter);
+                    if (aMatch && !bMatch) return -1;
+                    if (!aMatch && bMatch) return 1;
+                    return a.text.localeCompare(b.text);
+                });
+                select.length = 1;
+                options.forEach(opt => select.add(opt));
+            }
+        });
+    </script>
+</head>
+<body>
+    <h1>Enter Drugs</h1>
+    <form action="/generate" method="POST">
+        <div id="drugs-container">
+            <div class="drug-group">
+                <label>Species:
+                    <select name="species[]" required>
+                        <option value="">-- Select Species --</option>
+                        <option>Bovine</option>
+                        <option>Equine</option>
+                    </select>
+                </label>
+                <label>Product:
+                    <input type="text" class="product-filter" placeholder="Type to filter...">
+                    <select name="product[]" required>
+                        <option value="">-- Select a Product --</option>
+                        {% for prod in products %}
+                            <option>{{ prod }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Quantity:
+                    <input type="number" name="quantity[]" required>
+                </label>
+                <label>Size:
+                    <select name='size[]' required>
+                        <option value="">-- Select Size</option>
+                        <option>ANY</option>
+                        <option>1 gm</option>
+                        <option>3 gm</option>
+                        <option>4 gm</option>
+                        <option>25 gm</option>
+                        <option>200 gm</option>
+                        <option>5 ml</option>
+                        <option>20 ml</option>
+                        <option>30 ml</option>
+                        <option>50 ml</option>
+                        <option>90 ml</option>
+                        <option>100 ml</option>
+                        <option>150 ml</option>
+                        <option>250 ml</option>
+                        <option>500 ml</option>
+                        <option>1000 ml</option>
+                        <option>1 L</option>
+                        <option>Tube</option>
+                        <option>1 Gallon</option>
+                        <option>100 ds</option>
+                    </select>
+                </label>
+                <label>Notes:
+                    <textarea name="notes[]" rows="2"></textarea>
+                </label>
+            </div>
+        </div>
+        <button type="button" onclick="addDrugGroup()">Add Another Drug</button>
+        <button type="submit">Submit</button>
+    </form>
+</body>
+</html>
